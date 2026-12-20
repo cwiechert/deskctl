@@ -11,8 +11,8 @@ asks you first, unless you allow it in your Claude Code permissions.
 ## Requirements
 
 - Windows 10 or 11.
-- Python 3.10 or newer (only to run the installer; deskctl gets its own
-  virtual environment).
+- Python 3.10 or newer. The installer builds deskctl's virtual environment
+  on this Python, so keep it installed after setup.
 - Claude Code in a terminal or in VS Code. It does not work in claude.ai or
   the Claude desktop app chat, where skills run in a sandbox without access
   to your Windows desktop.
