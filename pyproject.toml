@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deskctl"
+dynamic = ["version"]
+description = "See and operate the Windows desktop from Python or the command line: screenshots, OCR, UI Automation, keyboard and mouse"
+readme = "README.md"
+authors = [{name = "Cristobal Wiechert"}]
+requires-python = ">=3.10"
+classifiers = [
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "mss",
+    "numpy",
+    "opencv-python",
+    "pynput",
+    "pyperclip",
+]
+
+[project.optional-dependencies]
+# Text recognition with the OCR engine built into Windows.
+ocr = [
+    "winrt-runtime>=4,<5",
+    "winrt-Windows.Foundation",
+    "winrt-Windows.Foundation.Collections",
+    "winrt-Windows.Globalization",
+    "winrt-Windows.Graphics.Imaging",
+    "winrt-Windows.Media.Ocr",
+    "winrt-Windows.Storage.Streams",
+]
+# Controls by name (buttons, fields, menus) through UI Automation.
+uia = [
+    "uiautomation>=2.0.20",
+]
+# Everything deskctl uses (OCR + UI Automation).
+desktop = [
+    "winrt-runtime>=4,<5",
+    "winrt-Windows.Foundation",
+    "winrt-Windows.Foundation.Collections",
+    "winrt-Windows.Globalization",
+    "winrt-Windows.Graphics.Imaging",
+    "winrt-Windows.Media.Ocr",
+    "winrt-Windows.Storage.Streams",
+    "uiautomation>=2.0.20",
+]
+
+[project.scripts]
+deskctl = "deskctl.cli:main"
+
+[project.urls]
+Repository = "https://github.com/cwiechert/deskctl"
+
+[tool.setuptools.dynamic]
+version = {attr = "deskctl._version.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["deskctl*"]

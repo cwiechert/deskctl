@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "cwiechert-tools",
+  "description": "Claude Code plugins by Cristobal Wiechert",
+  "owner": {
+    "name": "Cristobal Wiechert"
+  },
+  "plugins": [
+    {
+      "name": "desktop-control",
+      "description": "Lets Claude see and operate Windows desktop apps: screenshots, OCR, UI Automation, clicks, typing and shortcuts through the deskctl command line, with an F6 emergency stop.",
+      "author": {
+        "name": "Cristobal Wiechert"
+      },
+      "source": "./plugins/desktop-control",
+      "category": "productivity",
+      "homepage": "https://github.com/cwiechert/deskctl"
+    }
+  ]
+}
