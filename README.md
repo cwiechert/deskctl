@@ -25,9 +25,21 @@ pip install "deskctl @ git+https://github.com/cwiechert/deskctl.git"
 pip install "deskctl[desktop] @ git+https://github.com/cwiechert/deskctl.git"   # + OCR and UI Automation
 ```
 
-To use the Claude Code plugin, see [its README](plugins/desktop-control/README.md):
-its installer puts the command line in a virtual environment of its own and
-on your PATH.
+### As a Claude Code plugin
+
+In a terminal:
+
+```
+claude plugin marketplace add cwiechert/deskctl
+claude plugin install desktop-control@cwiechert-tools
+```
+
+Then restart Claude Code and ask it to "set up desktop-control". Its installer
+puts the command line in a virtual environment of its own and on your PATH;
+afterwards close every VS Code window (or the terminal with Claude Code) and
+open it again, so it sees the new PATH. Other ways to install it (the
+`/plugin` dialog in VS Code), updating and uninstalling:
+[the plugin's README](plugins/desktop-control/README.md).
 
 ## Requirements
 
@@ -231,10 +243,11 @@ deskctl/
 ├── .claude-plugin/marketplace.json
 ├── plugins/desktop-control/   # Claude Code plugin: skill, references, installer
 ├── tests/                 # offline unit tests + manual_*.py scripts that send real input
+├── LICENSE                # MIT
 ├── pyproject.toml
 └── README.md
 ```
 
 ## License
 
-Not chosen yet.
+[MIT](LICENSE) © Cristobal Wiechert.

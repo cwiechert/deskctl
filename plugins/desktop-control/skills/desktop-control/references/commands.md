@@ -35,7 +35,7 @@ Contents: [conventions](#conventions) · [look](#look) · [find](#find) ·
 Version, screens, cursor, foreground window, F6 state, optional features.
 
 ```json
-{"ok": true, "command": "info", "version": "0.1.0",
+{"ok": true, "command": "info", "version": "0.1.1",
  "python": "C:\\Users\\me\\AppData\\Local\\deskctl\\venv\\Scripts\\python.exe",
  "home": "C:\\Users\\me\\AppData\\Local\\deskctl", "screen": [0, 0, 2560, 1600],
  "monitors": [{"index": 1, "rect": [0, 0, 2560, 1600], "primary": true, "scale": 1.0}],

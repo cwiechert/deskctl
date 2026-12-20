@@ -49,7 +49,7 @@ commands (screenshots, OCR, window and control lists, waits) never send
 input and run without asking. Every action (click, type, key, drag...)
 asks the person for permission.
 
-This skill expects **deskctl 0.1.0**.
+This skill expects **deskctl 0.1.1**.
 
 ## Before the first command
 
@@ -61,11 +61,16 @@ Run `deskctl info` and check the JSON:
   works too). It creates `%LOCALAPPDATA%\deskctl` and adds its `bin` folder
   to the user PATH. Then the person must restart VS Code / Claude Code;
   until then call `"$LOCALAPPDATA/deskctl/bin/deskctl.exe"`.
-- **`version` is not 0.1.0**: offer to run the same script with `--upgrade`.
+- **`version` is not 0.1.1**: offer to run the same script with `--upgrade`.
 - **`ocr` or `uia` is false**: find-text/read-text or ui/ui-click fail with
   code `unavailable`; `--upgrade` installs them.
 - **`stopped` is not null**: the person pressed F6. Ask whether to
   continue; run `deskctl resume` only if they say so.
+
+To uninstall deskctl when the person asks, run the same script with
+`--uninstall` (it stops the F6 guardian, deletes the venv and `bin` and
+takes them off PATH; screenshots and the log stay). The plugin itself is
+removed with `claude plugin uninstall desktop-control@cwiechert-tools`.
 
 Before the first action, tell the person in one line that you will move
 the mouse and type, that they should not use the mouse meanwhile, and that

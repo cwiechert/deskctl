@@ -1,6 +1,8 @@
 """The plugin files: versions in sync, manifests valid, setup's PATH editing."""
 
+import argparse
 import importlib.util
+import io
 import json
 import os
 import re
@@ -8,6 +10,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -175,6 +179,74 @@ class SetupHomeTest(unittest.TestCase):
         with mock.patch.dict(os.environ):
             os.environ.pop("DESKCTL_HOME", None)
             self.assertEqual(setup.state_home(), setup.default_home())
+
+
+class SetupUninstallTest(unittest.TestCase):
+    """The F6 guardian runs the venv's pythonw.exe, which Windows will not delete."""
+
+    def setUp(self):
+        self.setup = _load_setup()
+        self.folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        self.pid_file = self.folder / "guardian.pid"
+        self.quit_file = self.folder / "guardian.quit"
+
+    def test_guardian_files_match_the_library(self):
+        from deskctl import state
+
+        with mock.patch.dict(os.environ, {"DESKCTL_HOME": str(self.folder)}):
+            self.assertEqual(self.setup.state_home() / self.setup.GUARDIAN_PID, state.guardian_pid_file())
+            self.assertEqual(self.setup.state_home() / self.setup.GUARDIAN_QUIT, state.guardian_quit_file())
+
+    def test_stop_guardian_waits_until_it_exits(self):
+        self.pid_file.write_text("1234")
+
+        def guardian():  # what deskctl.guardian does when the quit file appears
+            deadline = time.monotonic() + 5
+            while not self.quit_file.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.quit_file.unlink()
+            self.pid_file.unlink()
+
+        thread = threading.Thread(target=guardian)
+        thread.start()
+        self.assertTrue(self.setup.stop_guardian(self.folder, timeout=5))
+        thread.join()
+        self.assertFalse(self.pid_file.exists())
+
+    def test_stop_guardian_ignores_a_stale_pid_file(self):
+        self.pid_file.write_text("1234")
+        old = time.time() - 60
+        os.utime(self.pid_file, (old, old))
+        self.assertFalse(self.setup.stop_guardian(self.folder, timeout=5))
+        self.assertFalse(self.quit_file.exists())
+
+    def test_stop_guardian_when_none_runs(self):
+        self.assertFalse(self.setup.stop_guardian(self.folder))
+        self.assertFalse(self.quit_file.exists())
+
+    def test_remove_folder_retries_while_a_file_is_held(self):
+        calls = []
+
+        def rmtree(folder):
+            calls.append(folder)
+            if len(calls) < 3:
+                raise PermissionError("in use")
+
+        with mock.patch.object(self.setup.shutil, "rmtree", rmtree), mock.patch.object(self.setup.time, "sleep"):
+            self.setup.remove_folder(self.folder)
+        self.assertEqual(len(calls), 3)
+
+    def test_uninstall_reports_a_folder_it_cannot_delete(self):
+        (self.folder / "venv").mkdir()
+        args = argparse.Namespace(home=str(self.folder), no_path=True)
+        with mock.patch.dict(os.environ, {"DESKCTL_HOME": str(self.folder / "state")}), \
+                mock.patch.object(self.setup.shutil, "rmtree", side_effect=PermissionError("in use")), \
+                mock.patch.object(self.setup.time, "sleep"), \
+                mock.patch("sys.stdout", new_callable=io.StringIO), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(self.setup.uninstall(args), 1)
+        self.assertIn("run --uninstall again", err.getvalue())
 
 
 if __name__ == "__main__":

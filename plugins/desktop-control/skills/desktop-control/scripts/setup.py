@@ -22,13 +22,16 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Optional, Tuple
 
-EXPECTED_VERSION = "0.1.0"
+EXPECTED_VERSION = "0.1.1"
 REPO = "https://github.com/cwiechert/deskctl"
 PACKAGE = "deskctl"
 EXTRAS = "desktop"
+GUARDIAN_PID = "guardian.pid"    # deskctl.state.guardian_pid_file(), in state_home()
+GUARDIAN_QUIT = "guardian.quit"  # deskctl.state.guardian_quit_file()
 
 
 # ── PATH editing (pure functions, tested without touching the registry) ─────
@@ -201,14 +204,58 @@ def install(args) -> int:
     return 0 if result.returncode == 0 else 1
 
 
+def stop_guardian(folder: Optional[Path] = None, timeout: float = 10.0) -> bool:
+    """Asks a running F6 guardian to exit and waits until it has.
+
+    The guardian runs the venv's pythonw.exe for up to 15 minutes after the
+    last deskctl command, and Windows does not delete a running program.
+    Returns ``True`` if one was running.
+    """
+    folder = folder or state_home()
+    pid_file = folder / GUARDIAN_PID
+    try:
+        alive = time.time() - pid_file.stat().st_mtime < 5  # the heartbeat test deskctl uses
+    except OSError:
+        return False
+    if not alive:
+        return False
+    (folder / GUARDIAN_QUIT).touch()
+    deadline = time.monotonic() + timeout
+    while pid_file.exists() and time.monotonic() < deadline:
+        time.sleep(0.2)
+    return True
+
+
+def remove_folder(folder: Path, attempts: int = 20, wait: float = 0.5) -> None:
+    """shutil.rmtree, retried while a program that is closing still holds a file."""
+    for attempt in range(attempts):
+        try:
+            shutil.rmtree(folder)
+            return
+        except FileNotFoundError:
+            return
+        except PermissionError:
+            if attempt + 1 == attempts:
+                raise
+            time.sleep(wait)
+
+
 def uninstall(args) -> int:
     home = Path(args.home) if args.home else default_home()
     bin_dir = home / "bin"
+    if stop_guardian():
+        print("Stopped the F6 guardian.")
     if not args.no_path and drop_from_path(str(bin_dir)):
         print(f"Removed {bin_dir} from your user PATH.")
     for folder in (home / "venv", bin_dir):
         if folder.exists():
-            shutil.rmtree(folder)
+            try:
+                remove_folder(folder)
+            except PermissionError as exc:
+                print(f"ERROR: could not delete {folder}: {exc}", file=sys.stderr)
+                print("A program from it is still running, such as a deskctl command. Close it "
+                      "(or sign out of Windows and back in) and run --uninstall again.", file=sys.stderr)
+                return 1
             print(f"Deleted {folder}")
     print(f"Screenshots and the action log stay in {state_home()}; delete that folder to remove them too.")
     return 0

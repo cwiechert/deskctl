@@ -1,12 +1,13 @@
 {
   "name": "desktop-control",
   "description": "Lets Claude see and operate Windows desktop apps: screenshots, OCR, UI Automation, clicks, typing and shortcuts through the deskctl command line, with an F6 emergency stop.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Cristobal Wiechert"
   },
   "homepage": "https://github.com/cwiechert/deskctl",
   "repository": "https://github.com/cwiechert/deskctl",
+  "license": "MIT",
   "keywords": [
     "windows",
     "desktop",

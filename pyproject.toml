@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "deskctl"
 dynamic = ["version"]
 description = "See and operate the Windows desktop from Python or the command line: screenshots, OCR, UI Automation, keyboard and mouse"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Cristobal Wiechert"}]
 requires-python = ">=3.10"
 classifiers = [

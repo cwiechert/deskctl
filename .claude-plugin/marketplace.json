@@ -14,7 +14,8 @@
       },
       "source": "./plugins/desktop-control",
       "category": "productivity",
-      "homepage": "https://github.com/cwiechert/deskctl"
+      "homepage": "https://github.com/cwiechert/deskctl",
+      "license": "MIT"
     }
   ]
 }

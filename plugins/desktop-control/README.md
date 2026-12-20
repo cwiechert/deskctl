@@ -21,27 +21,77 @@ asks you first, unless you allow it in your Claude Code permissions.
 
 ## Install
 
-In Claude Code:
+### 1. Add the plugin
+
+Choose one of the two ways.
+
+**In a terminal** (PowerShell, cmd or Git Bash), with Claude Code installed:
 
 ```
-/plugin marketplace add cwiechert/deskctl
-/plugin install desktop-control@cwiechert-tools
+claude plugin marketplace add cwiechert/deskctl
+claude plugin install desktop-control@cwiechert-tools
 ```
 
-Then ask Claude to set it up ("set up desktop-control"), or run the
-installer yourself:
+If the terminal does not know the `claude` command (for example, when you
+only have the VS Code extension), use the other way.
+
+**In Claude Code's chat** (VS Code panel or the `claude` terminal app):
+
+1. Send `/plugin` on its own. Typing the whole command
+   (`/plugin marketplace add ...`) in the VS Code panel does not run it.
+2. In the dialog that opens, add the marketplace `cwiechert/deskctl`.
+3. Install the plugin `desktop-control` from the `cwiechert-tools`
+   marketplace.
+
+### 2. Install deskctl
+
+Restart Claude Code (in VS Code: *Developer: Reload Window*), open a new
+conversation and ask Claude:
 
 ```
-python "<plugin folder>/skills/desktop-control/scripts/setup.py"
+set up desktop-control
 ```
 
-It creates `%LOCALAPPDATA%\deskctl` (a virtual environment with the
+Claude runs the plugin's installer, `scripts/setup.py`, after asking you. The
+installer creates `%LOCALAPPDATA%\deskctl` (a virtual environment with the
 `deskctl` package and its OCR and UI Automation extras) and adds
 `%LOCALAPPDATA%\deskctl\bin`, which contains only `deskctl.exe`, to your
-user PATH. **Restart VS Code / Claude Code afterwards** so they see it.
+user PATH. It downloads deskctl from this repository's GitHub release tag,
+so it needs internet access once.
 
-Other installer options: `--upgrade`, `--uninstall`, `--no-path`,
+### 3. Restart again
+
+**Close every VS Code window** (or the terminal running Claude Code) and open
+it again, so that it picks up the new PATH; reloading the window is not
+enough this time. Until then Claude calls deskctl by its full path. Then try
+it out: "look at my screen and tell me which windows are open".
+
+Installer options: `--upgrade`, `--uninstall`, `--no-path`,
 `--editable <repo>` (development) and `--source <repo>`.
+
+## Update
+
+```
+claude plugin marketplace update cwiechert-tools
+claude plugin update desktop-control@cwiechert-tools
+```
+
+Restart Claude Code. The next time Claude uses the skill, it sees that
+deskctl is older than the plugin expects and offers to upgrade it
+(`setup.py --upgrade`).
+
+## Uninstall
+
+First ask Claude to "uninstall desktop-control". It runs `setup.py
+--uninstall`, which stops the F6 watcher, deletes the virtual environment and
+`deskctl.exe`, and takes them off your PATH. Screenshots and the action log
+stay in `%LOCALAPPDATA%\deskctl`; delete that folder to remove them too.
+Then remove the plugin:
+
+```
+claude plugin uninstall desktop-control@cwiechert-tools
+claude plugin marketplace remove cwiechert-tools
+```
 
 ## Safety
 
@@ -64,14 +114,19 @@ Other installer options: `--upgrade`, `--uninstall`, `--no-path`,
 From a clone of the repository:
 
 ```
-/plugin marketplace add "C:\path\to\deskctl"
-/plugin install desktop-control@cwiechert-tools
+claude plugin marketplace add "C:\path\to\deskctl"
+claude plugin install desktop-control@cwiechert-tools
 python "C:\path\to\deskctl\plugins\desktop-control\skills\desktop-control\scripts\setup.py" --editable "C:\path\to\deskctl"
 ```
 
+Run these in a terminal. In the `/plugin` dialog, type the folder path
+without quotes. The local marketplace and the GitHub one have the same name,
+`cwiechert-tools`: remove one (`claude plugin marketplace remove
+cwiechert-tools`) before adding the other.
+
 Changes to the Python code apply immediately. After changing the skill's
 text, bump `version` in `.claude-plugin/plugin.json` and run
-`/plugin marketplace update cwiechert-tools`.
+`claude plugin marketplace update cwiechert-tools`.
 
 Tests: `python -m unittest discover -s tests -t tests` runs the offline suite
 (no input is sent). Two scripts send real input and are run by hand, when
@@ -86,4 +141,4 @@ tag.
 
 ## License
 
-Not chosen yet.
+[MIT](../../LICENSE) © Cristobal Wiechert.
